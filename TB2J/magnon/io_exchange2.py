@@ -445,10 +445,6 @@ class ExchangeIO(BaseMagneticStructure):
         Jexp = exp_summand[:, :, :, None, None] * tensor[:, :, None]
         Jq = np.sum(Jexp, axis=1)
 
-        pairs = np.array(self._pairs)
-        idx = np.where(pairs[:, 0] == pairs[:, 1])
-        Jq[idx] /= 2
-
         return Jq
 
     def Hq(self, kpoints, anisotropic=True, u=uz):
