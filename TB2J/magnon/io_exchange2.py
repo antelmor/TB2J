@@ -447,7 +447,7 @@ class ExchangeIO(BaseMagneticStructure):
 
         return Jq
 
-    def Hq(self, kpoints, anisotropic=True, u=uz):
+    def Hq(self, kpoints, anisotropic=True, u=uz, g=2.0):
         """
         Compute the magnon Hamiltonian in reciprocal space.
 
@@ -470,7 +470,9 @@ class ExchangeIO(BaseMagneticStructure):
             magmoms[:, 2] = self.magmoms[self._index_spin]
         else:
             magmoms = self.magmoms[self._index_spin]
-        magmoms /= np.linalg.norm(magmoms, axis=-1)[:, None]
+
+        magnorms = np.linalg.norm(magmoms, axis=-1)
+        magmoms /= magnorms[:, None]
 
         U, V = get_rotation_arrays(magmoms, u=u)
 
@@ -482,6 +484,12 @@ class ExchangeIO(BaseMagneticStructure):
         B = np.einsum("ix,ijkxy,jy->kij", U, Jq, U)
         A1 = np.einsum("ix,ijkxy,jy->kij", U, Jq, U.conj())
         A2 = np.einsum("ix,ijkxy,jy->kij", U.conj(), Jq, U)
+
+        S = np.sqrt( np.outer(magnorms, magnorms) ) / g
+        A1 /= S
+        A2 /= S
+        B /= S
+        C /= np.diag(S)
 
         return np.block([[A1 - C, B], [B.swapaxes(-1, -2).conj(), A2 - C]])
 
