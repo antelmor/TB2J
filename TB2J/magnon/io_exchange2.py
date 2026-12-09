@@ -351,6 +351,7 @@ class ExchangeIO(BaseMagneticStructure):
                 (slice(None), slice(None)),
             )
 
+        array_indices = tuple(array_indices)
         if name == "Jiso":
             self._exchange_values[(*array_indices, 3)] = array[value_indices]
         elif name == "Biquad":
